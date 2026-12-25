@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#170d2b">
+  <title>Kartik ♥ Shree — A Little World of Us</title>
+  <style>
+    :root {
+      --pink: #ff9acb;
+      --pink2: #ff6fae;
+      --lavender: #c9a7ff;
+      --cream: #fff2f8;
+      --muted: #d9c8e8;
+      --glass: rgba(255,255,255,.085);
+      --line: rgba(255,255,255,.15);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--cream);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(132,77,178,.32), transparent 38%),
+        radial-gradient(ellipse at 85% 28%, rgba(210,83,145,.22), transparent 36%),
+        linear-gradient(145deg, #10091f 0%, #211032 48%, #120b24 100%);
+      min-height: 100vh; overflow-x: hidden;
+    }
+    body.locked { overflow: hidden; }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      background-image: radial-gradient(1px 1px at 10% 20%, #fff 50%, transparent 100%),
+        radial-gradient(1px 1px at 70% 12%, #fff 50%, transparent 100%),
+        radial-gradient(2px 2px at 42% 68%, #ffe1f1 50%, transparent 100%),
+        radial-gradient(1px 1px at 88% 78%, #fff 50%, transparent 100%),
+        radial-gradient(1px 1px at 25% 88%, #fff 50%, transparent 100%);
+      background-size: 260px 260px, 330px 330px, 410px 410px, 290px 290px, 370px 370px;
+      opacity: .65;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .ambient { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    .float-heart {
+      position: absolute; bottom: -50px; color: rgba(255,151,201,.45);
+      animation: rise linear infinite; filter: drop-shadow(0 0 9px rgba(255,105,180,.45));
+    }
+    @keyframes rise { to { transform: translateY(-115vh) rotate(28deg); opacity: 0; } }
+    @keyframes pulse { 50% { transform: scale(1.12); text-shadow: 0 0 32px #ff77b7; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    .wrap {
+      width: min(1100px, 92%); margin: auto; position: relative; z-index: 1;
+      opacity: 0; transform: scale(.985); transition: opacity .75s ease, transform .75s ease;
+    }
+    body.unlocked .wrap { opacity: 1; transform: scale(1); }
+
+    /* Gift gate overlay */
+    .gift-gate {
+      position: fixed; inset: 0; z-index: 50;
+      display: grid; place-items: center; padding: 24px; text-align: center;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255,154,203,.18), transparent 48%),
+        linear-gradient(155deg, #120922 0%, #241138 55%, #120922 100%);
+      transition: opacity .65s ease, visibility .65s ease;
+    }
+    .gift-gate.opened { opacity: 0; visibility: hidden; pointer-events: none; }
+    .gift-card { max-width: 440px; width: 100%; animation: fadeUp .8s ease both; }
+    .gift-btn {
+      position: relative; margin: 26px auto 22px; width: 156px; height: 156px;
+      background: none; border: 0; display: grid; place-items: center;
+      animation: giftFloat 2.8s ease-in-out infinite;
+    }
+    .gift-btn:hover .gift-lid { transform: translateY(-7px) rotate(-4deg); }
+    .gift-box {
+      position: relative; width: 124px; height: 96px; margin-top: 28px;
+      border-radius: 0 0 18px 18px;
+      background: linear-gradient(160deg, #ff8bc2, #c85ca8);
+      box-shadow: 0 18px 45px rgba(255,111,174,.38), inset 0 2px 0 rgba(255,255,255,.35);
+    }
+    .gift-box::before {
+      content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 22px;
+      transform: translateX(-50%); background: linear-gradient(180deg, #fff0f7, #ffd2e7);
+    }
+    .gift-lid {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      width: 140px; height: 34px; border-radius: 12px;
+      background: linear-gradient(135deg, #ffb4d8, #e072bd);
+      box-shadow: 0 8px 22px rgba(0,0,0,.28);
+      transition: transform .55s cubic-bezier(.22,1,.36,1);
+    }
+    .gift-lid::before {
+      content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 24px;
+      transform: translateX(-50%); background: linear-gradient(180deg, #fff6fa, #ffd2e7);
+    }
+    .gift-bow {
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      width: 64px; height: 26px; display: flex; justify-content: center; gap: 4px;
+    }
+    .gift-bow span {
+      width: 28px; height: 22px; border: 5px solid #ffe4f1; border-radius: 50% 50% 0 50%;
+      transform: rotate(-18deg);
+    }
+    .gift-bow span:last-child { border-radius: 50% 50% 50% 0; transform: rotate(18deg); }
+    .gift-gate.opening .gift-lid { transform: translate(-50%, -88px) rotate(-18deg); opacity: 0; }
+    .gift-gate.opening .gift-box { transform: scale(1.08); opacity: 0; transition: transform .5s ease .15s, opacity .45s ease .2s; }
+    @keyframes giftFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+    .burst {
+      position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden;
+    }
+    .burst-heart {
+      position: absolute; left: 50%; top: 50%; color: var(--pink);
+      font-size: 22px; opacity: 0;
+      animation: burstOut .95s cubic-bezier(.16,.84,.44,1) forwards;
+    }
+    @keyframes burstOut {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(.5); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.45) rotate(var(--rot)); }
+    }
+
+    header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+    .brand { letter-spacing: .08em; color: #ffe0ef; font-size: 15px; }
+    .brand b { color: var(--pink); font-weight: normal; }
+    nav { display: flex; gap: 20px; }
+    nav a { color: var(--muted); text-decoration: none; font: 13px Arial, sans-serif; }
+    nav a:hover { color: white; }
+    .hero { min-height: 82vh; display: grid; place-items: center; text-align: center; padding: 48px 0 70px; }
+    .hero-inner { max-width: 780px; animation: fadeUp 1.2s ease both; }
+    .eyebrow { color: var(--pink); text-transform: uppercase; letter-spacing: .28em; font: 11px Arial, sans-serif; }
+    h1 { font-size: clamp(48px, 9vw, 96px); line-height: .98; font-weight: normal; margin: 22px 0; }
+    h1 span { color: var(--pink); font-style: italic; animation: pulse 3s ease-in-out infinite; display: inline-block; }
+    .hero p { color: var(--muted); font-size: clamp(17px, 2.4vw, 21px); line-height: 1.7; max-width: 610px; margin: 0 auto 30px; }
+    .heart-mark { color: var(--pink); font-size: 30px; display: block; margin: 24px 0; animation: pulse 2s infinite; }
+    .btn {
+      border: 1px solid rgba(255,190,220,.5); color: #2a1230;
+      background: linear-gradient(135deg, #ffd2e7, #d9b9ff);
+      padding: 13px 23px; border-radius: 999px; text-decoration: none;
+      display: inline-block; font: 600 13px Arial, sans-serif; letter-spacing: .04em;
+      box-shadow: 0 8px 30px rgba(233,119,181,.22); transition: transform .2s, box-shadow .2s;
+    }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(233,119,181,.35); }
+    section { padding: 62px 0; }
+    .section-head { text-align: center; margin-bottom: 30px; }
+    .section-head .eyebrow { margin-bottom: 12px; }
+    h2 { font-size: clamp(31px, 5vw, 48px); font-weight: normal; margin: 0 0 12px; }
+    .section-head p { color: var(--muted); font: 14px/1.7 Arial, sans-serif; }
+    .glass { background: var(--glass); border: 1px solid var(--line); border-radius: 24px; backdrop-filter: blur(14px); }
+    .upload-panel { padding: 24px; max-width: 760px; margin: 0 auto 30px; text-align: center; }
+    .upload-panel p { color: var(--muted); font: 13px/1.7 Arial, sans-serif; margin: 8px auto 17px; }
+    input[type=file] { display: none; }
+    .status { color: #f6cde2; font: 12px Arial, sans-serif; margin-top: 14px; min-height: 16px; }
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; }
+    .photo-card {
+      position: relative; padding: 9px; background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.17); border-radius: 17px;
+      transform: rotate(var(--tilt)); transition: transform .35s, box-shadow .35s;
+      box-shadow: 0 12px 35px rgba(0,0,0,.2); animation: fadeUp .7s both;
+    }
+    .photo-card:hover { transform: translateY(-7px) rotate(0deg) scale(1.025); box-shadow: 0 18px 42px rgba(0,0,0,.35); z-index: 2; }
+    .photo-card img { display: block; width: 100%; aspect-ratio: 4/4.6; object-fit: cover; border-radius: 10px; background: #392344; }
+    .photo-card .caption { text-align: center; padding: 11px 4px 5px; color: #ffe0ef; font-style: italic; font-size: 15px; }
+    .empty-gallery { grid-column: 1/-1; padding: 42px 20px; text-align: center; color: var(--muted); }
+    .empty-gallery .big { font-size: 38px; color: var(--pink); }
+    .letter { max-width: 760px; margin: auto; padding: clamp(25px, 6vw, 52px); text-align: center; }
+    .letter .script { color: #ffd4e8; font-style: italic; font-size: clamp(19px, 3vw, 25px); line-height: 1.9; }
+    .letter .sign { color: var(--pink); margin-top: 25px; font-size: 21px; font-style: italic; }
+    .music-card { max-width: 650px; margin: auto; padding: 24px; display: flex; align-items: center; gap: 18px; }
+    .disc { width: 76px; height: 76px; flex: 0 0 76px; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle, #281536 0 12%, #f6b4d4 13% 17%, #42204e 18% 100%);
+      border: 4px solid rgba(255,255,255,.25); box-shadow: 0 0 28px rgba(255,135,190,.22); color: #ffe7f2; font-size: 22px; }
+    .disc.playing { animation: spin 5s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .music-info { flex: 1; min-width: 0; }
+    .music-info strong { display: block; font-size: 20px; font-weight: normal; }
+    .music-info small { color: var(--muted); font: 12px Arial, sans-serif; display: block; margin-top: 6px; }
+    .music-controls { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+    .play-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: #ffd2e7; color: #2a1230; font-size: 17px; }
+    input[type=range] { accent-color: #ff9acb; width: min(130px, 28vw); }
+    .final { text-align: center; padding: 85px 0 95px; }
+    .final h2 { font-size: clamp(35px, 6vw, 60px); line-height: 1.2; }
+    .final p { color: var(--muted); font-size: 18px; font-style: italic; line-height: 1.8; }
+    footer { text-align: center; color: #a994b8; padding: 22px 0 35px; font: 11px Arial, sans-serif; letter-spacing: .08em; }
+    @media (max-width: 700px) {
+      header { padding: 18px 0; } nav { gap: 12px; } nav a { font-size: 11px; }
+      .gallery { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .hero { min-height: 75vh; }
+      .music-card { align-items: flex-start; padding: 18px; }
+      .disc { width: 58px; height: 58px; flex-basis: 58px; }
+    }
+    @media (max-width: 390px) { nav a:nth-child(2) { display: none; } .gallery { grid-template-columns: 1fr 1fr; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body class="locked">
+  <div class="ambient" id="ambient" aria-hidden="true"></div>
+  <div class="burst" id="burst" aria-hidden="true"></div>
+
+  <div class="gift-gate" id="giftGate" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+    <div class="gift-card">
+      <div class="eyebrow">A surprise from Kartik</div>
+      <button class="gift-btn" id="giftBoxBtn" type="button" aria-label="Open your gift" onclick="window.__openGift && window.__openGift()">
+        <span class="gift-lid">
+          <span class="gift-bow"><span></span><span></span></span>
+        </span>
+        <span class="gift-box"></span>
+      </button>
+      <h2 id="giftTitle" style="font-size:clamp(30px,6vw,44px);margin:0 0 10px">For you, Shree</h2>
+      <p style="color:var(--muted);font:14px/1.7 Arial,sans-serif;margin:0 0 22px">Tap the gift to play our song and step inside.</p>
+      <button class="btn" id="openGiftBtn" type="button" onclick="window.__openGift && window.__openGift()">Open gift ♥</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">KARTIK <b>♥</b> SHREE</div>
+      <nav aria-label="Main navigation">
+        <a href="#memories">Memories</a>
+        <a href="#letter">Love letter</a>
+        <a href="#song">Our song</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-inner">
+          <div class="eyebrow">A little world made just for you</div>
+          <span class="heart-mark">♡</span>
+          <h1>Hey, my <span>Shree</span>.</h1>
+          <p>Even though you're away for a few days, you're never far from my thoughts. This little corner of the world is just for us.</p>
+          <a class="btn" href="#memories">Open our memories&nbsp; ♥</a>
+          <div style="margin-top:26px;color:#c9afd8;font:12px Arial,sans-serif;letter-spacing:.12em">MADE WITH LOVE BY KARTIK</div>
+        </div>
+      </section>
+
+      <section id="memories">
+        <div class="section-head">
+          <div class="eyebrow">Every picture holds a feeling</div>
+          <h2>Our little memories</h2>
+          <p>Our smiles, our moments, our favourite little forever.</p>
+        </div>
+
+        <div class="upload-panel glass">
+          <div style="font-size:25px;color:var(--pink)">✧</div>
+          <strong style="font-size:19px;font-weight:normal">Our memories, together</strong>
+          <p>All the photos in our gallery are loaded automatically. Every picture is a little piece of us. ♥</p>
+          <div class="status" id="fileStatus" aria-live="polite">Loading our memories...</div>
+        </div>
+
+        <div class="gallery" id="gallery">
+          <div class="empty-gallery glass">
+            <div class="big">♡</div>
+            <p>Loading our favourite memories...</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="letter">
+        <div class="section-head">
+          <div class="eyebrow">A message from my heart</div>
+          <h2>Just for you, Shree</h2>
+        </div>
+        <div class="letter glass">
+          <div class="script">
+            My dearest Shree,<br><br>
+            The days feel a little longer when you're not around. I keep finding little things that remind me of you, and every time, I wish you were here beside me.<br><br>
+            Enjoy your time at home, take care of yourself, and don't forget that someone here is smiling just thinking about you. I can't wait to see you again, hold your hand, and make more beautiful memories together.<br><br>
+            Until then, consider this little website a hug from me.
+          </div>
+          <div class="sign">Missing you, always — Kartik ♥</div>
+        </div>
+      </section>
+
+      <section id="song">
+        <div class="section-head">
+          <div class="eyebrow">Press play and think of us</div>
+          <h2>Our song</h2>
+          <p>A little melody for the moments I miss you.</p>
+        </div>
+        <div class="music-card glass">
+          <div class="disc" id="disc">♥</div>
+          <div class="music-info">
+            <strong id="songTitle">A song for my Shree</strong>
+            <small id="songStatus">Our song will start as soon as you open your gift. ♥</small>
+            <div class="music-controls">
+              <button class="play-btn" id="playBtn" type="button" aria-label="Play song">▶</button>
+              <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+              <span style="color:var(--muted);font:11px Arial,sans-serif">VOLUME</span>
+            </div>
+            <audio id="audio" preload="auto" loop></audio>
+          </div>
+        </div>
+      </section>
+
+      <section class="final">
+        <span class="heart-mark">♥</span>
+        <h2>Distance means so little<br>when someone means so much.</h2>
+        <p>Counting the days until I see you again.<br>I miss you, my love.</p>
+        <div style="color:var(--pink);font-size:22px;margin-top:24px">Kartik &amp; Shree</div>
+      </section>
+    </main>
+    <footer>MADE WITH LOVE, JUST FOR SHREE&nbsp; ♥</footer>
+  </div>
+
+  <script>
+    (function makeHearts() {
+      const area = document.getElementById('ambient');
+      const symbols = ['♡', '♥', '✧'];
+      for (let i = 0; i < 24; i++) {
+        const heart = document.createElement('span');
+        heart.className = 'float-heart';
+        heart.textContent = symbols[i % symbols.length];
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.fontSize = (12 + Math.random() * 19) + 'px';
+        heart.style.animationDuration = (12 + Math.random() * 18) + 's';
+        heart.style.animationDelay = (-Math.random() * 25) + 's';
+        area.appendChild(heart);
+      }
+    })();
+
+    const gallery = document.getElementById('gallery');
+    const fileStatus = document.getElementById('fileStatus');
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('playBtn');
+    const disc = document.getElementById('disc');
+    const songTitle = document.getElementById('songTitle');
+    const songStatus = document.getElementById('songStatus');
+    const volume = document.getElementById('volume');
+    const giftGate = document.getElementById('giftGate');
+    const giftBoxBtn = document.getElementById('giftBoxBtn');
+    const openGiftBtn = document.getElementById('openGiftBtn');
+    const burst = document.getElementById('burst');
+
+    let giftOpened = false;
+
+    function spawnHeartBurst() {
+      const glyphs = ['♥', '♡', '✧'];
+      for (let i = 0; i < 22; i++) {
+        const el = document.createElement('span');
+        const angle = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.25;
+        const dist = 110 + Math.random() * 190;
+        el.className = 'burst-heart';
+        el.textContent = glyphs[i % glyphs.length];
+        el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        el.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+        el.style.setProperty('--rot', (Math.random() * 120 - 60) + 'deg');
+        burst.appendChild(el);
+      }
+      setTimeout(() => { burst.innerHTML = ''; }, 1100);
+    }
+
+    function unlockSite() {
+      document.body.classList.remove('locked');
+      document.body.classList.add('unlocked');
+      giftGate.classList.add('opened');
+      giftGate.style.display = 'none';
+    }
+
+    function openGiftAndPlay() {
+      if (giftOpened) {
+        unlockSite();
+        return;
+      }
+      giftOpened = true;
+
+      giftGate.classList.add('opening');
+      try { spawnHeartBurst(); } catch (e) {}
+
+      // Unlock the website immediately so nothing can block it
+      setTimeout(unlockSite, 420);
+
+      // Start music in the same user gesture (do not await before unlocking)
+      try {
+        if (!audio.src) {
+          audio.src = new URL('music/our_song.mp3', document.baseURI).href;
+          audio.load();
+        }
+        audio.loop = true;
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            playBtn.textContent = 'Ⅱ';
+            disc.classList.add('playing');
+            songStatus.textContent = 'Playing just for you ♥';
+          }).catch(() => {
+            songStatus.textContent = 'Press play if your browser paused the song ♥';
+          });
+        }
+      } catch (error) {
+        songStatus.textContent = 'Press play if your browser paused the song ♥';
+      }
+    }
+
+    window.__openGift = openGiftAndPlay;
+    giftBoxBtn.addEventListener('click', openGiftAndPlay);
+    openGiftBtn.addEventListener('click', openGiftAndPlay);
+
+    // No assets.json needed: fetches all image files directly from the GitHub repo's photos/ folder
+    // (works automatically on Netlify, GitHub Pages, or anywhere with the public repo).
+    const GITHUB_OWNER = 'collegestudent864';
+    const GITHUB_REPO = 'Miss-u-shree';
+    const GITHUB_BRANCH = 'main';
+    const IMAGE_EXTENSIONS = /\.(jpg|jpeg|png|gif|webp|avif|bmp)$/i;
+
+    async function loadOurMemories() {
+      try {
+        // Load fixed song path immediately
+        if (!audio.src) {
+          audio.src = new URL('music/our_song.mp3', document.baseURI).href;
+          audio.loop = true;
+          audio.load();
+        }
+        songTitle.textContent = 'A song for my Shree';
+
+        const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/photos?ref=${GITHUB_BRANCH}`;
+        const response = await fetch(apiUrl, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error('Could not list photos folder (HTTP ' + response.status + ').');
+        }
+
+        const items = await response.json();
+        const photos = Array.isArray(items)
+          ? items.filter(item => item.type === 'file' && IMAGE_EXTENSIONS.test(item.name))
+          : [];
+
+        gallery.innerHTML = '';
+        if (photos.length === 0) {
+          gallery.innerHTML = '<div class="empty-gallery glass"><div class="big">♡</div><p>No photos were found in the photos folder yet.</p></div>';
+        } else {
+          photos.forEach((item, index) => {
+            const card = document.createElement('article');
+            card.className = 'photo-card';
+            card.style.setProperty('--tilt', (index % 2 === 0 ? '-1.2deg' : '1.2deg'));
+
+            const img = document.createElement('img');
+            const rawUrl = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/photos/${item.name.split('/').map(encodeURIComponent).join('/')}`;
+            const candidates = [
+              new URL('photos/' + encodeURIComponent(item.name), document.baseURI).href,
+              rawUrl,
+              item.download_url
+            ].filter(Boolean);
+            let candidateIdx = 0;
+            img.referrerPolicy = 'no-referrer';
+            img.src = candidates[0];
+            img.alt = 'A memory of Kartik and Shree';
+            img.loading = 'lazy';
+            img.onerror = () => {
+              candidateIdx += 1;
+              if (candidateIdx < candidates.length) {
+                img.src = candidates[candidateIdx];
+              } else {
+                card.innerHTML = '<div class="empty-gallery"><p>This photo could not be loaded.</p></div>';
+              }
+            };
+
+            const caption = document.createElement('div');
+            caption.className = 'caption';
+            caption.textContent = ['A moment to keep ♡', 'My favourite smile ✧', 'Us, always ♥'][index % 3];
+
+            card.append(img, caption);
+            gallery.appendChild(card);
+          });
+        }
+
+        fileStatus.textContent = photos.length + ' photo(s) loaded automatically. ♥';
+      } catch (error) {
+        gallery.innerHTML = '<div class="empty-gallery glass"><div class="big">♡</div><p>Our memories could not load yet.<br>Check that the photos folder is uploaded to GitHub.</p></div>';
+        fileStatus.textContent = 'Could not load photos: ' + error.message;
+        console.error(error);
+      }
+    }
+
+    playBtn.addEventListener('click', async () => {
+      if (!audio.src) {
+        songStatus.textContent = 'Our song is not available right now. Please check the music folder.';
+        return;
+      }
+      if (audio.paused) {
+        try {
+          audio.loop = true;
+          await audio.play();
+          playBtn.textContent = 'Ⅱ';
+          disc.classList.add('playing');
+          songStatus.textContent = 'Playing just for you ♥';
+        } catch (error) {
+          songStatus.textContent = 'Your browser could not play the song. Check that music/our_song.mp3 exists.';
+        }
+      } else {
+        audio.pause();
+        playBtn.textContent = '▶';
+        disc.classList.remove('playing');
+        songStatus.textContent = 'Paused — press play whenever you like.';
+      }
+    });
+
+    audio.addEventListener('pause', () => {
+      if (audio.currentTime > 0 && !audio.ended) {
+        playBtn.textContent = '▶';
+        disc.classList.remove('playing');
+      }
+    });
+    audio.addEventListener('play', () => {
+      playBtn.textContent = 'Ⅱ';
+      disc.classList.add('playing');
+    });
+    audio.addEventListener('error', () => {
+      songStatus.textContent = 'Song file not found. Confirm the file is music/our_song.mp3.';
+    });
+
+    volume.addEventListener('input', () => { audio.volume = Number(volume.value); });
+    audio.volume = Number(volume.value);
+    loadOurMemories();
+  </script>
+</body>
+</html>
